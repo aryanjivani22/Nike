@@ -1,0 +1,280 @@
+﻿function ValicateChoiceInterchange() {
+    var ctrlDDLFrom = document.getElementById("ContentPlaceHolder1_DDFrom");
+    var ctrlDDLTo = document.getElementById("ContentPlaceHolder1_DDTo");
+    if (ctrlDDLFrom.value == "0") {
+        alert("Please select Choice No");
+        ctrlDDLFrom.focus();
+        return (false);
+    }
+    if (ctrlDDLTo.value == "0") {
+        alert("Please select Choice No");
+        ctrlDDLTo.focus();
+        return (false);
+    }
+    if (ctrlDDLFrom.value == ctrlDDLTo.value) {
+        alert("From and TO choice can not be same");
+        ctrlDDLFrom.focus();
+        return (false);
+    }
+    return (true);
+}
+
+
+function changeColor(obj) {
+    var color
+    var rowObject = getParentRow(obj);
+    var parentTable = document.getElementById("gvFilledChoices");
+    if (color == '') {
+        color = getRowColor();
+    }
+    if (obj.checked) {
+        rowObject.style.backgroundColor = 'Azure';
+    }
+    else {
+        rowObject.style.backgroundColor = 'White';
+        color = '';
+    }
+
+    function getRowColor() {
+        if (rowObject.style.backgroundColor == '') return parentTable.style.backgroundColor;
+        else parentTable.style.backgroundColor;
+    }
+}
+
+function getParentRow(obj) {
+    do {
+        if (isFireFox()) {
+            obj = obj.parentNode;
+        }
+        else {
+            obj = obj.parentElement;
+        }
+    }
+    while (obj.tagName != "TR")
+    return obj;
+}
+
+function isFireFox() {
+    return navigator.appName == "Netscape";
+}
+
+function SelectAllCheckboxes(spanChk) {
+    var theBox = (spanChk.type == "checkbox") ? spanChk : spanChk.children.item[0];
+    xState = theBox.checked;
+    elm = theBox.form.elements;
+    for (i = 0; i < elm.length; i++)
+        if (elm[i].type == "checkbox" && elm[i].id != theBox.id && (elm[i].id != 'ctl00_ContentPlaceHolder1_chkApendAdd' && elm[i].id != 'ctl00_ContentPlaceHolder1_chkApendInstType')) {
+            if (elm[i].checked != xState)
+                elm[i].click();
+        }
+}
+
+
+function EncryptPassword() {
+    var ctrPass = document.getElementById('ctl00_ContentPlaceHolder1_Password1');
+    var r = confirm("Do you want to Submit?");
+    if (r == false) {
+        ctrPass.value = "";
+        return;
+    }
+    if (ctrPass.value == "") {
+        alert("Please enter password.");
+        return (false);
+    }
+    else {
+        var len = ctrPass.value.length;
+        if (len > 13 || len < 8) {
+            alert("Invalid Password.")
+            ctrPass.value = "";
+            ctrPass.focus();
+            return (false);
+        }
+    }
+    ctrPass.value = SHA256(ctrPass.value).toUpperCase();
+    //        if (!confirm("Early locking does not mean early allotment or first claim on the seat.\nThe seat allotment is strictly based on AIEEE merit.\nChoices once locked can not be changed.\nAre you sure, you want to LOCK your CHOICES?"))
+    //            return false;
+    return (true);
+}
+
+function popup() {
+    my_window = window.open('PrintLockedChoices.aspx', '_blank', 'toolbar=0,resizable=1,scrollbars=1,menubar=0,status=1');
+}
+
+
+
+function passwordHelpMessage() {
+    var msg;
+    msg = "Your password must 8-13 character long.\nYour password must contain at least:\n- One capital letter (A-Z),\n- One small letter (a-z),\n- One numeric (0-9),\n- One special character (!@#$%\"'^&*()~,'<>/?;:|[]{}+=`*)"
+    alert(msg);
+    return false;
+}
+
+function validateChangePwd() {
+    var ctrlOldPass = document.getElementById('txtoldpass');
+    var ctrlNewPass = document.getElementById('txtnewpass');
+    var ctrlConfirmNewPass = document.getElementById('txtconfnewpass');
+    if (ctrlOldPass.value == "") {
+        //alert("Please Enter Your Old Password ");
+        //ctrlOldPass.focus();
+        return (false);
+    }
+    else {
+        var len = ctrlOldPass.value.length
+        if (len < 8 || len > 13) {
+            alert("Password should be 8-13 Character.")
+            ctrlOldPass.value = "";
+            ctrlOldPass.focus();
+            return false;
+        }
+    }
+    if (ctrlNewPass.value == "") {
+        //alert("Please Enter Your New Password ");
+        //ctrlNewPass.focus();
+        return (false);
+    }
+    else {
+        var len = ctrlNewPass.value.length;
+        if (len < 8 || len > 13) {
+            alert("New Password should be 8-13 Character.")
+            ctrlNewPass.value = "";
+            ctrlNewPass.focus();
+            return false;
+        }
+        else {
+            var result = validatePassword(ctrlNewPass);
+            if (result == false) {
+                alert("Password must have atleast one special character, one upper case character, one lower case character and one numeric value.");
+                ctrlNewPass.value = "";
+                ctrlNewPass.focus();
+                return false;
+            }
+        }
+    }
+    if (ctrlConfirmNewPass.value == "") {
+        //alert("Please Enter Your Confirm New Password ");
+        ctrlConfirmNewPass.focus();
+        return (false);
+    }
+
+    if (ctrlConfirmNewPass.value != ctrlNewPass.value) {
+        alert("Password and Confirm Password Should be same ");
+        ctrlConfirmNewPass.focus();
+        return (false);
+    }
+
+    ctrlOldPass.value = (hex_md5(ctrlOldPass.value)).toUpperCase();
+    ctrlNewPass.value = (hex_md5(ctrlNewPass.value)).toUpperCase();
+    ctrlConfirmNewPass.value = (hex_md5(ctrlConfirmNewPass.value)).toUpperCase();
+    return (true);
+}
+
+function validatePassword(ctrl) {
+
+    var spl = "N"; lwc = "N", upc = "N", num = "N";
+    var value = ctrl.value;
+    var invalids = "!@#$%\"'^&*()~,'/?;:|[]{}+=`*";
+    //var invalids = "!@#$%\\\"'^&*()~,"
+    for (i = 0; i < invalids.length; i++) {
+        if (value.indexOf(invalids.charAt(i)) >= 0) {
+            spl = "Y";
+            break;
+        }
+    }
+
+
+    invalids = "1234567890";
+    for (i = 0; i < invalids.length; i++) {
+        if (value.indexOf(invalids.charAt(i)) >= 0) {
+            num = "Y";
+            break;
+        }
+    }
+
+    invalids = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (i = 0; i < invalids.length; i++) {
+        if (value.indexOf(invalids.charAt(i)) >= 0) {
+            upc = "Y";
+            break;
+        }
+    }
+
+    invalids = "abcdefghijklmnopqrstuvwxyz";
+    for (i = 0; i < invalids.length; i++) {
+        if (value.indexOf(invalids.charAt(i)) >= 0) {
+            lwc = "Y";
+            break;
+        }
+    }
+
+    if (spl == "Y" && num == "Y" && upc == "Y" && lwc == "Y")
+        return (true);
+    else
+        return (false);
+
+
+}
+
+
+function EncryptPassword(salt) {
+    Page_ClientValidate();
+    if (Page_IsValid) {
+    }
+    else {
+
+        return false;
+    }
+    var ctrPass = document.getElementById('ctl00_ContentPlaceHolder1_Password1');
+    var ctrPass2 = document.getElementById('ctl00_ContentPlaceHolder1_Password2');
+    var r = confirm("Do you want to Submit?");
+    if (r == false) {
+        if (ctrPass != null) {
+            ctrPass.value = "";
+        }
+        if (ctrPass2 != null) {
+            ctrPass2.value = "";
+        }
+        return (false);
+    }
+     if (ctrPass != null) {
+        ctrPass.value = (SHA256(ctrPass.value)).toUpperCase();
+        ctrPass.value = (SHA256(ctrPass.value + salt)).toUpperCase();
+        var len = ctrPass.value.length;
+        if (len > 64 || len < 64) {
+            alert('Operation can not be performed.Your browser is not supporting Password Encryption.');
+            return (false);
+        }
+    }
+    if (ctrPass2 != null) {
+        ctrPass2.value = (SHA256(ctrPass2.value)).toUpperCase();
+        ctrPass2.value = (SHA256(ctrPass2.value + salt)).toUpperCase();
+        var len = ctrPass2.value.length;
+         if (len > 64 || len < 64) {
+            alert('Operation can not be performed.Your browser is not supporting Password Encryption.');
+            return (false);
+        }
+    }
+    return (true);
+}
+
+
+
+function popupChoiceAvi() {
+    var width = 660;
+    var height = 500;
+    var left = (screen.width - width) / 2;
+    var top = (screen.height - height) / 2;
+    var params = 'width=' + width + ', height=' + height;
+    params += ', top=' + top + ', left=' + left;
+    params += ', toolbar=no';
+    params += ', menubar=no';
+    params += ', resizable=yes';
+    params += ', directories=no';
+    params += ', scrollbars=yes';
+    params += ', status=no';
+    params += ', location=no';
+    newwin = window.open('PrintAvailableChoices.aspx', 'd', params);
+    if (window.focus) {
+        newwin.focus()
+    }
+    return false;
+}
